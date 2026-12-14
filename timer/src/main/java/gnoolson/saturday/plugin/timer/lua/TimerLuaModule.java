@@ -26,7 +26,7 @@ public class TimerLuaModule extends LuaModule {
      * */
     public TimerLuaModule() {
         set("createTask", new CreateTaskFunction(this));
-        set("createCallbackTask", new CreateCallbackTaskFunction(this));
+//        set("createCallbackTask", new CreateCallbackTaskFunction(this));
 
         set("cancelTaskById", new CancelTaskByIdFunction(this));
         set("cancelTaskByName", new CancelTaskByNameFunction(this));
@@ -65,15 +65,18 @@ public class TimerLuaModule extends LuaModule {
             String scriptId = LuaArgUtils.getStringFromFunctionArgs(LuaArgUtils.getLuaValueFromFunctionVarargs(param, 3, "scriptId"), 3, "scriptId");
             LuaTable argsLuaTable = LuaArgUtils.getLuaTableFromFunctionArgs(LuaArgUtils.getLuaValueFromFunctionVarargs(param, 4, "args"), 4, "args");
 
-
-            UUID id = timerLuaModule.timer.createTask(
+            Optional<UUID> idOpt = timerLuaModule.timer.createTask(
                     name,
                     delay,
                     scriptId,
                     extractArgs(argsLuaTable)
             );
 
-            return LuaString.valueOf(id.toString());
+            if(idOpt.isPresent()) {
+                return LuaString.valueOf(idOpt.get().toString());
+            } else {
+                return LuaValue.NIL;
+            }
         }
 
         private Map<String, Object> extractArgs(LuaTable argsLuaTable) {
@@ -92,32 +95,32 @@ public class TimerLuaModule extends LuaModule {
 
     }
 
-    @RequiredArgsConstructor
-    public static class CreateCallbackTaskFunction extends ThreeArgFunction {
-
-        private final TimerLuaModule timerLuaModule;
-
-        @Override
-        public LuaValue call(LuaValue nameLuaValue, LuaValue delayLuaValue, LuaValue callbackLuaValue) {
-            String name = LuaArgUtils.getStringFromFunctionArgs(nameLuaValue, 1, "taskName");
-            long delay = LuaArgUtils.getLongFromFunctionArgs(delayLuaValue, 2, "delay");
-            LuaFunction callback = LuaArgUtils.getFunctionFromFunctionArgs(callbackLuaValue, 3, "callback");
-
-            UUID id = timerLuaModule.timer.createTask(
-                    name,
-                    delay,
-                    new Callback() {
-                        @Override
-                        public void execute() {
-                            callback.call();
-                        }
-                    }
-            );
-
-            return LuaString.valueOf(id.toString());
-        }
-
-    }
+//    @RequiredArgsConstructor
+//    public static class CreateCallbackTaskFunction extends ThreeArgFunction {
+//
+//        private final TimerLuaModule timerLuaModule;
+//
+//        @Override
+//        public LuaValue call(LuaValue nameLuaValue, LuaValue delayLuaValue, LuaValue callbackLuaValue) {
+//            String name = LuaArgUtils.getStringFromFunctionArgs(nameLuaValue, 1, "taskName");
+//            long delay = LuaArgUtils.getLongFromFunctionArgs(delayLuaValue, 2, "delay");
+//            LuaFunction callback = LuaArgUtils.getFunctionFromFunctionArgs(callbackLuaValue, 3, "callback");
+//
+//            UUID id = timerLuaModule.timer.createTask(
+//                    name,
+//                    delay,
+//                    new Callback() {
+//                        @Override
+//                        public void execute() {
+//                            callback.call();
+//                        }
+//                    }
+//            );
+//
+//            return LuaString.valueOf(id.toString());
+//        }
+//
+//    }
 
     @RequiredArgsConstructor
     public static class CancelTaskByIdFunction extends OneArgFunction {

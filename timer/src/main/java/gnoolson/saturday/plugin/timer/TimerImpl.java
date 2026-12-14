@@ -26,13 +26,15 @@ public class TimerImpl implements Timer {
      *
      * */
     @Override
-    public synchronized UUID createTask(String name, long delay, String scriptId, Map<String, Object> args) {
-        cancelTaskByName(name);
+    public synchronized Optional<UUID> createTask(String name, long delay, String scriptId, Map<String, Object> args) {
+        if(existsByName(name))
+            return Optional.empty();
+
         UUID id = UUID.randomUUID();
 
         ScheduledFuture<?> schedule = scheduler.schedule(new Task(scriptId, args, id), delay, TimeUnit.MILLISECONDS);
         schedules.put(id, new ScheduledFutureInfo(schedule, name, delay));
-        return id;
+        return Optional.of(id);
     }
 
     @Override
@@ -96,15 +98,15 @@ public class TimerImpl implements Timer {
         return schedules.containsKey(UUID.fromString(taskId));
     }
 
-    @Override
-    public UUID createTask(String name, long delay, Callback callback) {
-        cancelTaskByName(name);
-        UUID id = UUID.randomUUID();
-
-        ScheduledFuture<?> schedule = scheduler.schedule(new CallbackTask(id, callback), delay, TimeUnit.MILLISECONDS);
-        schedules.put(id, new ScheduledFutureInfo(schedule, name, delay));
-        return id;
-    }
+//    @Override
+//    public UUID createTask(String name, long delay, Callback callback) {
+//        cancelTaskByName(name);
+//        UUID id = UUID.randomUUID();
+//
+//        ScheduledFuture<?> schedule = scheduler.schedule(new CallbackTask(id, callback), delay, TimeUnit.MILLISECONDS);
+//        schedules.put(id, new ScheduledFutureInfo(schedule, name, delay));
+//        return id;
+//    }
 
     @Override
     public void writeResultToOutput(Output output) {

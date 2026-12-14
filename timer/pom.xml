@@ -6,7 +6,7 @@
 
     <groupId>gnoolson.saturday</groupId>
     <artifactId>timer-saturday-plugin</artifactId>
-    <version>beta-02.11.2026</version>
+    <version>beta-12.12.2026</version>
 
     <properties>
         <maven.compiler.source>8</maven.compiler.source>

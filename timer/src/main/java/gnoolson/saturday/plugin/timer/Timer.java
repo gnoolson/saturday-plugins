@@ -4,13 +4,14 @@ import gnoolson.saturday_plugin_api.Functionality;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface Timer extends Functionality {
 
-    UUID createTask(String name, long delay, String scriptId, Map<String, Object> args);
+    Optional<UUID> createTask(String name, long delay, String scriptId, Map<String, Object> args);
 
-    UUID createTask(String name, long delay, Callback callback);
+//    Optional<UUID> createTask(String name, long delay, Callback callback);
 
     boolean cancelTaskById(UUID id);
 

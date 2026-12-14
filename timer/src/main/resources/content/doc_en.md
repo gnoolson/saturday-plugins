@@ -2,33 +2,33 @@
     <a href="/plugin/timer">Tasks</a>
 </div>
 
-The `timer` module is used to schedule script execution.
+The `timer` module is used to schedule delayed script executions.
 
-## Example
+### API
 ```lua
 local Timer = require("timer")
 
--- Schedules a script to run with a 1-second delay (1000 ms); 
--- returns a string representing the scheduled task Id (string)
+-- parameters for running a script with a 1-second (1000 ms) delay
 local taskName = "task_1"
 local delay = 1000
 local scriptId = "xxxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxx"
-local args = {}
+local args = {} -- table of arguments passed to the target script's Args
 
--- Returns the scheduled task Id (string)
+-- schedule a task; returns the scheduled execution id (string)
+-- returns nil if a task with the same name already exists
 local id = Timer.createTask(taskName, delay, scriptId, args)
 
--- Cancels the scheduled script execution.
--- Returns true if the task was successfully canceled
+-- cancel a scheduled script execution
+-- returns true if the task was found and canceled
 local flag = Timer.cancelTaskById(id)
 -- local flag = Timer.cancelTaskByName("task_1")
 
--- Checks if a task exists.
--- Returns true if the task is scheduled 
+-- check if an active task exists
+-- returns true if the task is scheduled and has not yet executed
 -- local flag = Timer.taskExistsById(id)
 -- local flag = Timer.taskExistsByName("task_1")
 
--- Returns information about scheduled tasks (table, array)
+-- retrieve information about all scheduled tasks (array table)
 local info = Timer.info()
 
 Output.print(info)
